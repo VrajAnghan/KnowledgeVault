@@ -77,6 +77,14 @@ COMPARISON_TOP_K = 4   # chunks retrieved per document for comparison
 GRAPH_MAX_ENTITIES  = 60   # max nodes to extract per document
 GRAPH_EXTRACT_TOP_K = 12    # chunks used for entity extraction
 
+# Neo4j Settings
+NEO4J_URI      = os.getenv("KV_NEO4J_URI", "bolt://localhost:7687")
+NEO4J_USER     = os.getenv("KV_NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.getenv("KV_NEO4J_PASSWORD", "kv_password")
+
+# Toggle for Phase 3 persistent graph enrichment
+GRAPH_ENRICHMENT_ENABLED = True
+
 # ── Streamlit UI ──────────────────────────────────────────────
 APP_TITLE   = "🔒 The Knowledge Vault"
 APP_TAGLINE = "Your private, local RAG assistant"

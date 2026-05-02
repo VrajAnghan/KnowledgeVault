@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Knowledge Vault — Premium Olive Theme (TailwindCSS v4)
+   ============================================================ */
+
+@theme {
+  --color-olive-950: #080d08;
+  --color-olive-900: #0F1A0F;
+  --color-olive-800: #1A231A;
+  --color-olive-700: #1F2D1F;
+  --color-olive-600: #2A3D2A;
+  --color-olive-500: #354B35;
+  --color-olive-400: #80956B;
+  --color-olive-300: #A3B18A;
+  --color-olive-200: #C8D1B0;
+  --color-olive-100: #E6EAD1;
+  --color-olive-accent: #6B8E23;
+  --color-olive-accent-light: #8DB436;
+  --color-olive-accent-dark: #556B2F;
+  --color-olive-glow: rgba(107, 142, 35, 0.15);
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Base Styles ─────────────────────────────────────────────── */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-olive-500) var(--color-olive-900);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-olive-950);
+    color: var(--color-olive-100);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-olive-500);
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-olive-accent);
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2380956B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(107,142,35,0.08); }
+  50%      { box-shadow: 0 0 30px rgba(107,142,35,0.2); }
+}
+
+@keyframes gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.35s ease-out both;
+  }
+  .animate-fade-in-scale {
+    animation: fadeInScale 0.3s ease-out both;
+  }
+  .animate-slide-in {
+    animation: slideIn 0.3s ease-out both;
+  }
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+  .animate-glow {
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(107,142,35,0.08) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient-shift 6s ease infinite;
+  }
+}
+
+/* ── Glassmorphism ───────────────────────────────────────────── */
+
+.glass {
+  background: rgba(26, 35, 26, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(107, 142, 35, 0.12);
+}
+
+.glass-dark {
+  background: rgba(15, 26, 15, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(107, 142, 35, 0.1);
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(31, 45, 31, 0.7), rgba(26, 35, 26, 0.5));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(107, 142, 35, 0.15);
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(107, 142, 35, 0.35);
+  box-shadow: 0 8px 32px rgba(107, 142, 35, 0.1);
+  transform: translateY(-1px);
+}
+
+/* ── Premium Buttons ─────────────────────────────────────────── */
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-olive-accent), var(--color-olive-accent-dark));
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
+  transition: transform 0.5s ease;
+  transform: translateX(-100%);
+}
+
+.btn-primary:hover::before {
+  transform: translateX(100%);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 20px rgba(107, 142, 35, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ── Input Styles ────────────────────────────────────────────── */
+
+.input-field {
+  background: rgba(31, 45, 31, 0.5);
+  border: 1px solid rgba(107, 142, 35, 0.15);
+  border-radius: 12px;
+  color: var(--color-olive-100);
+  transition: all 0.25s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-olive-accent);
+  box-shadow: 0 0 0 3px rgba(107, 142, 35, 0.12);
+}
+
+.input-field::placeholder {
+  color: var(--color-olive-400);
+}
+
+/* ── Markdown prose in chat ──────────────────────────────────── */
+
+.prose-olive {
+  line-height: 1.7;
+}
+.prose-olive h1, .prose-olive h2, .prose-olive h3 {
+  color: var(--color-olive-100);
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+.prose-olive p {
+  margin-bottom: 0.6rem;
+}
+.prose-olive ul, .prose-olive ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.6rem;
+}
+.prose-olive li {
+  margin-bottom: 0.25rem;
+}
+.prose-olive code {
+  background: rgba(107, 142, 35, 0.15);
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  font-size: 0.85em;
+  color: var(--color-olive-accent-light);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+.prose-olive pre {
+  background: rgba(8, 13, 8, 0.8);
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  overflow-x: auto;
+  margin-bottom: 0.75rem;
+  border: 1px solid rgba(107, 142, 35, 0.1);
+}
+.prose-olive pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose-olive strong {
+  color: var(--color-olive-100);
+  font-weight: 600;
+}
+.prose-olive a {
+  color: var(--color-olive-accent-light);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Dot pattern background ──────────────────────────────────── */
+
+.bg-dots {
+  background-image: radial-gradient(rgba(107, 142, 35, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Gradient text ───────────────────────────────────────────── */
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-olive-100) 0%, var(--color-olive-accent-light) 50%, var(--color-olive-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

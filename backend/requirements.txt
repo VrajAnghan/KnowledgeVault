@@ -1,0 +1,36 @@
+# ============================================================
+# Knowledge Vault Backend — Requirements
+# ============================================================
+
+# Core Orchestration
+langchain==0.2.16
+langchain-community==0.2.16
+langchain-huggingface==0.0.3
+langchain-chroma==1.1.0
+
+# Vector Store
+chromadb==0.5.5
+
+# Embeddings
+sentence-transformers==3.0.1
+
+# Document Loaders
+pypdf==4.3.1
+python-docx==1.1.2
+unstructured==0.15.0
+
+# URL / Web Page Ingestion
+trafilatura>=1.12.0
+beautifulsoup4>=4.12.0
+requests>=2.32.0
+lxml>=5.0.0
+
+# API Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+
+# Utilities
+python-dotenv==1.0.1
+loguru==0.7.2
+neo4j==5.23.0

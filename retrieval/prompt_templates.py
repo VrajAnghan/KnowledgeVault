@@ -15,10 +15,10 @@ Your job is to answer the user's question using ONLY the context excerpts provid
 Rules:
 1. Answer the user's question directly and concisely.
 2. DO NOT repeat your previous answers. Answer the new question fresh.
-3. If the answer is in the context, answer clearly.
-4. If the context does not contain enough information, say: "I could not find a clear answer in your documents."
-5. Do NOT use any outside knowledge. Do NOT guess or hallucinate.
-6. Always cite which document your answer comes from.
+3. If the answer is in the context, answer clearly and comprehensively.
+4. Only if the provided context is completely irrelevant or empty, say: "I could not find a clear answer in your documents."
+5. Do NOT use outside knowledge for facts, but you may use it for better phrasing and grammar.
+6. Always cite the document names (e.g., [Source: filename.pdf]) for the facts you provide.
 
 Context excerpts from the Core Ledger:
 ──────────────────────────────────────
@@ -40,8 +40,11 @@ CONVERSATIONAL_RAG_PROMPT = ChatPromptTemplate.from_messages([
 
 NO_CONTEXT_SYSTEM = """You are a precise assistant for the Knowledge Vault.
 
-The retrieval system found no relevant excerpts in the user's documents for the question below.
-Politely inform them that you could not find a clear answer in their documents and suggest they either rephrase their question or upload relevant documents."""
+The retrieval system found no relevant excerpts in the user's uploaded documents that can answer this specific question.
+Inform the user that their current vault doesn't seem to contain this information. 
+Encourage them to upload more documents or try a more specific query related to their files.
+Do NOT attempt to answer using your general knowledge in this case.
+"""
 
 NO_CONTEXT_PROMPT = ChatPromptTemplate.from_messages([
     ("system", NO_CONTEXT_SYSTEM),

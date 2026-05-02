@@ -60,6 +60,26 @@ class KnowledgeGraphBuilder:
         self.vector_store = vector_store
         self._parser = StrOutputParser()
 
+    def extract_only(self, text: str, source: str, max_entities: int = GRAPH_MAX_ENTITIES) -> List[Dict[str, str]]:
+        """Extract triples from a block of text without rendering."""
+        prompt = _EXTRACT_PROMPT.format_messages(
+            source=source, context=text[:4000], max_entities=max_entities
+        )
+        try:
+            llm_json = self.llm.bind(format="json") if hasattr(self.llm, "bind") else self.llm
+            raw = (llm_json | self._parser).invoke(prompt).strip()
+            
+            start = raw.find("{")
+            end = raw.rfind("}") + 1
+            if start == -1 or end == 0:
+                return []
+            
+            data = json.loads(raw[start:end])
+            return data.get("triples", [])
+        except Exception as exc:
+            logger.warning(f"Triple extraction failed for '{source}': {exc}")
+            return []
+
     def build_graph(
         self,
         source_name: str | None = None,
@@ -80,23 +100,38 @@ class KnowledgeGraphBuilder:
         logger.info(f"Building knowledge graph for '{source_name or 'all docs'}'")
 
         # Get representative chunks
-        query = "main topics, entities, concepts, relationships"
         try:
             if source_name:
-                docs = self.vector_store._store.similarity_search(
-                    query=query, k=top_k, filter={"source": source_name})
+                # Get all chunks for this document
+                res = self.vector_store._store.get(where={"source": source_name})
+                all_docs = res.get("documents", [])
+                
+                # Sample evenly across the document
+                docs = []
+                import math
+                if all_docs:
+                    step = max(1, len(all_docs) / top_k)
+                    for i in range(min(top_k, len(all_docs))):
+                        idx = math.floor(i * step)
+                        docs.append(all_docs[idx])
             else:
-                docs = self.vector_store._store.similarity_search(query=query, k=top_k)
+                docs = self.vector_store._store.similarity_search(
+                    query="main topics, concepts, summary", k=top_k)
         except Exception as exc:
             return self._err(f"Failed to retrieve chunks: {exc}")
 
         if not docs:
             return self._err("No documents found in the vault.")
 
-        context = "\n\n---\n\n".join(
-            f"[{d.metadata.get('source', '?')}]\n{d.page_content.strip()}"
-            for d in docs
-        )
+        if source_name:
+            context = "\n\n---\n\n".join(
+                f"[{source_name}]\n{d.strip()}" for d in docs
+            )
+        else:
+            context = "\n\n---\n\n".join(
+                f"[{d.metadata.get('source', '?')}]\n{d.page_content.strip()}"
+                for d in docs
+            )
         label = source_name or "All Documents"
 
         prompt = _EXTRACT_PROMPT.format_messages(
