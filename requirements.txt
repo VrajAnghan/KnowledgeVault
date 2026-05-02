@@ -1,0 +1,39 @@
+# ============================================================
+# The Knowledge Vault — Requirements
+# Optimized for low-power machines (4GB–8GB RAM)
+# ============================================================
+
+# Core Orchestration
+langchain==0.2.16
+langchain-community==0.2.16
+langchain-huggingface==0.0.3
+langchain-chroma==1.1.0
+
+# Vector Store
+chromadb==0.5.5
+
+# Embeddings (lightweight, ~80MB)
+sentence-transformers==3.0.1
+
+# LLM — quantized local inference
+llama-cpp-python==0.2.88          # GGUF quantized model loader
+
+# Document Loaders
+pypdf==4.3.1                       # PDF support
+python-docx==1.1.2                 # DOCX support
+unstructured==0.15.0               # General file parsing (txt, md, html)
+
+# URL / Web Page Ingestion
+trafilatura>=1.12.0                # Best-in-class article extraction
+beautifulsoup4>=4.12.0             # Fallback HTML parser
+requests>=2.32.0                   # HTTP client for URL fetching
+lxml>=5.0.0                        # Fast HTML/XML parser (bs4 backend)
+
+# Frontend
+streamlit==1.37.0
+pyvis==0.3.2                       # Interactive knowledge graphs
+
+# Utilities
+python-dotenv==1.0.1
+tqdm==4.66.5
+loguru==0.7.2
