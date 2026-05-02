@@ -45,23 +45,44 @@ class VaultEmbedder:
                 f"Loading embedding model '{EMBEDDING_MODEL_NAME}' "
                 f"on {EMBEDDING_DEVICE}…"
             )
-            VaultEmbedder._instance = HuggingFaceEmbeddings(
-                model_name=EMBEDDING_MODEL_NAME,
-                model_kwargs={
-                    "device": EMBEDDING_DEVICE,
-                    # Disable gradient computation — inference only
-                },
-                encode_kwargs={
-                    # Normalise vectors → cosine similarity = dot product
-                    # This is required for ChromaDB's cosine distance metric
-                    "normalize_embeddings": True,
-                    # Process in small batches to limit peak RAM usage
-                    "batch_size": 32,
-                    # Show a progress bar for large batches
-                },
-                # Cache the tokenizer + model weights locally
-                cache_folder=None,   # Uses HuggingFace default ~/.cache
-            )
+            try:
+                VaultEmbedder._instance = HuggingFaceEmbeddings(
+                    model_name=EMBEDDING_MODEL_NAME,
+                    model_kwargs={
+                        "device": EMBEDDING_DEVICE,
+                        # Disable gradient computation — inference only
+                    },
+                    encode_kwargs={
+                        # Normalise vectors → cosine similarity = dot product
+                        # This is required for ChromaDB's cosine distance metric
+                        "normalize_embeddings": True,
+                        # Process in small batches to limit peak RAM usage
+                        "batch_size": 32,
+                        # Show a progress bar for large batches
+                    },
+                    # Cache the tokenizer + model weights locally
+                    cache_folder=None,   # Uses HuggingFace default ~/.cache
+                )
+            except RuntimeError as e:
+                if "client has been closed" in str(e):
+                    logger.warning("Caught closed httpx client from huggingface_hub. Resetting session...")
+                    try:
+                        from huggingface_hub import close_session
+                        close_session()
+                    except ImportError:
+                        pass
+                    
+                    VaultEmbedder._instance = HuggingFaceEmbeddings(
+                        model_name=EMBEDDING_MODEL_NAME,
+                        model_kwargs={"device": EMBEDDING_DEVICE},
+                        encode_kwargs={
+                            "normalize_embeddings": True,
+                            "batch_size": 32,
+                        },
+                        cache_folder=None,
+                    )
+                else:
+                    raise
             logger.info("Embedding model loaded ✓")
         else:
             logger.debug("Reusing cached embedding model instance")
