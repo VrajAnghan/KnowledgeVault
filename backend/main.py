@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.sessions import SessionMiddleware
 from loguru import logger
 
 # Ensure project root is importable
@@ -20,6 +21,7 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 from backend.services.engine import engine_service
 from backend.routes import chat, documents, graph, summarize, compare, analytics, search, sessions
+from backend.auth import auth_settings, AuthASGIMiddleware, auth_router
 
 
 # ── Lifespan (startup / shutdown) ─────────────────────────────
@@ -34,6 +36,11 @@ async def lifespan(app: FastAPI):
         from backend.services.db import get_pool
         await get_pool()
         logger.info("✅ DB pool ready")
+        try:
+            from backend.auth.jwt_handler import init_auth_db
+            await init_auth_db()
+        except Exception as auth_db_exc:
+            logger.warning(f"⚠️  Failed to init auth DB table schemas: {auth_db_exc}")
     except Exception as exc:
         logger.warning(f"⚠️  DB pool unavailable (non-fatal): {exc}")
     logger.info("✅ API ready")
@@ -55,6 +62,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# ── Authentication & Sessions ─────────────────────────────────
+
+# SessionMiddleware is required by Authlib for tracking OAuth state
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=auth_settings.SESSION_SECRET_KEY,
+    max_age=3600,
+)
+
+# Custom ASGI Auth middleware to authenticate protected routes
+app.add_middleware(AuthASGIMiddleware)
+
 # ── CORS (allow React dev server) ─────────────────────────────
 
 app.add_middleware(
@@ -71,6 +90,7 @@ app.add_middleware(
 
 # ── Register Routes ──────────────────────────────────────────
 
+app.include_router(auth_router)
 app.include_router(chat.router)
 app.include_router(documents.router)
 app.include_router(graph.router)

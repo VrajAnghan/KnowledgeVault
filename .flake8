@@ -1,0 +1,21 @@
+[flake8]
+max-line-length = 120
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    env,
+    build,
+    dist,
+    chroma_store,
+    core_ledger,
+    models,
+    logs
+# Ignore specific rules that conflict with custom formatting for readability
+# E221: multiple spaces before operator
+# E222: multiple spaces after operator
+# E251: unexpected spaces around keyword / parameter equals
+# E203: whitespace before ':'
+# W503: line break before binary operator
+ignore = E203, W503, E221, E222, E251

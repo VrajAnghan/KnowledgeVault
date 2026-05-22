@@ -5,9 +5,9 @@ services:
     image: ankane/pgvector:latest
     container_name: kv_postgres
     environment:
-      POSTGRES_USER: kv_user
-      POSTGRES_PASSWORD: kv_password
-      POSTGRES_DB: knowledge_vault
+      POSTGRES_USER: ${POSTGRES_USER:-kv_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kv_password}
+      POSTGRES_DB: ${POSTGRES_DB:-knowledge_vault}
     ports:
       - "5432:5432"
     volumes:
@@ -29,13 +29,52 @@ services:
     image: neo4j:5
     container_name: kv_neo4j
     environment:
-      NEO4J_AUTH: neo4j/kv_password
+      NEO4J_AUTH: ${KV_NEO4J_USER:-neo4j}/${KV_NEO4J_PASSWORD:-kv_password}
       NEO4J_PLUGINS: '["apoc"]'
     ports:
       - "7474:7474" # HTTP
       - "7687:7687" # Bolt
     volumes:
       - neo4j_data:/data
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: kv_backend
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-kv_user}:${POSTGRES_PASSWORD:-kv_password}@postgres:5432/${POSTGRES_DB:-knowledge_vault}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - KV_NEO4J_URI=${KV_NEO4J_URI:-bolt://neo4j:7687}
+      - KV_NEO4J_USER=${KV_NEO4J_USER:-neo4j}
+      - KV_NEO4J_PASSWORD=${KV_NEO4J_PASSWORD:-kv_password}
+      - KV_LLM_MODEL=${KV_LLM_MODEL:-llama3.2:1b}
+      - KV_OLLAMA_URL=${KV_OLLAMA_URL:-http://host.docker.internal:11434}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+      - neo4j
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./logs:/app/logs
+      - ./core_ledger:/app/core_ledger
+      - ./chroma_store:/app/chroma_store
+      - ./models:/app/models
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: kv_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
     restart: unless-stopped
 
 volumes:

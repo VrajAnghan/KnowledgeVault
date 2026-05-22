@@ -48,6 +48,8 @@ async def query(req: QueryRequest):
     - Feature 4: chain-of-thought when enable_cot=true
     - Feature 11: semantic cache (L1 → L2 → L3 LLM)
     """
+    if not req.question.strip():
+        raise HTTPException(status_code=400, detail="Question cannot be empty")
     t0 = time.perf_counter()
     engine = engine_service.engine
     if engine is None:
@@ -198,6 +200,8 @@ def _store_in_cache(embedding: list, response: QueryResponse) -> None:
 @router.post("/query/stream")
 async def query_stream(req: QueryRequest):
     """SSE streaming RAG query. Streams tokens as they arrive."""
+    if not req.question.strip():
+        raise HTTPException(status_code=400, detail="Question cannot be empty")
     engine = engine_service.engine
     if engine is None:
         raise HTTPException(status_code=503, detail="Engine not ready")

@@ -12,6 +12,9 @@ async function request(path, options = {}) {
     ...options,
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      window.dispatchEvent(new CustomEvent('auth-unauthorized'));
+    }
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(err.detail || `Request failed: ${res.status}`);
   }
@@ -91,6 +94,10 @@ export function streamChat(
     signal: controller.signal,
   })
     .then(async (response) => {
+      if (response.status === 401) {
+        window.dispatchEvent(new CustomEvent('auth-unauthorized'));
+        throw new Error('Unauthorized');
+      }
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -155,6 +162,9 @@ export async function uploadFile(file) {
     body: formData,
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      window.dispatchEvent(new CustomEvent('auth-unauthorized'));
+    }
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(err.detail || 'Upload failed');
   }
@@ -227,3 +237,32 @@ export async function compare(sourceA, sourceB, focus = 'general overview') {
 export async function getAnalytics() {
   return request('/analytics');
 }
+
+// ── Auth ─────────────────────────────────────────────────────
+
+export async function getAuthConfig() {
+  return request('/auth/config');
+}
+
+export async function getAuthUser() {
+  return request('/auth/me');
+}
+
+export async function logout() {
+  return request('/auth/logout', { method: 'POST' });
+}
+
+export async function loginCredentials(email, password) {
+  return request('/auth/login/credentials', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function registerCredentials(email, password, name = null) {
+  return request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, name }),
+  });
+}
+

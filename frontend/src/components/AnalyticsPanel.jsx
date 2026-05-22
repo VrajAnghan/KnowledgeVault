@@ -21,7 +21,53 @@ export default function AnalyticsPanel() {
     getAnalytics().then(setStats).catch(() => setStats(null)).finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="text-center py-20 text-olive-400">Loading…</div>;
+  if (loading) {
+    return (
+      <div className="max-w-[850px] mx-auto px-6 py-8 relative overflow-hidden">
+        {/* Header Skeleton */}
+        <div className="flex flex-col items-center mb-8 relative">
+          <div className="w-14 h-14 rounded-2xl mb-4 bg-olive-900/40 border border-olive-850 relative overflow-hidden flex items-center justify-center">
+            <div className="absolute inset-0 animate-shimmer" />
+          </div>
+          <div className="w-40 h-6 bg-olive-800/40 rounded-full mb-2 relative overflow-hidden">
+            <div className="absolute inset-0 animate-shimmer" />
+          </div>
+          <div className="w-60 h-4 bg-olive-900/40 rounded-full relative overflow-hidden">
+            <div className="absolute inset-0 animate-shimmer" />
+          </div>
+        </div>
+
+        {/* 3 Metrics Cards Skeleton */}
+        <div className="grid grid-cols-3 gap-4 mb-8">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="glass-card rounded-2xl p-6 flex flex-col items-center gap-3 relative overflow-hidden bg-olive-900/10">
+              <div className="absolute inset-0 animate-shimmer" />
+              <div className="w-8 h-8 rounded-full bg-olive-800/30" />
+              <div className="w-16 h-8 bg-olive-800/50 rounded-lg" />
+              <div className="w-20 h-3.5 bg-olive-900/40 rounded-full" />
+            </div>
+          ))}
+        </div>
+
+        {/* Feature list Skeleton */}
+        <div className="glass-card rounded-2xl p-6 mb-6 relative overflow-hidden bg-olive-900/10">
+          <div className="absolute inset-0 animate-shimmer" />
+          <div className="w-32 h-3.5 bg-olive-800/40 rounded-full mb-6" />
+          <div className="space-y-5">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="space-y-2">
+                <div className="flex justify-between">
+                  <div className="w-24 h-4 bg-olive-800/30 rounded-full" />
+                  <div className="w-12 h-3.5 bg-olive-900/30 rounded-full" />
+                </div>
+                <div className="w-full h-2 bg-olive-800/20 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!stats) return <div className="text-center py-20 text-olive-400">Unable to load analytics</div>;
 
   return (

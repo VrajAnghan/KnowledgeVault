@@ -120,11 +120,37 @@ export default function SearchPanel() {
 
       {/* Results Area */}
       <div className="flex-1 overflow-y-auto space-y-4 pb-12">
-        {results.length > 0 ? (
+        {loading ? (
+          [1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="glass-card rounded-xl p-4 relative overflow-hidden bg-olive-900/10"
+              style={{ border: '1px solid rgba(107,142,35,0.12)' }}
+            >
+              <div className="absolute inset-0 animate-shimmer" />
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="flex-1 min-w-0">
+                  <div className="w-1/3 h-3.5 bg-olive-800/40 rounded-full mb-2" />
+                  <div className="w-1/5 h-2.5 bg-olive-900/40 rounded-full" />
+                </div>
+                <div className="w-16 h-5 bg-olive-800/30 rounded-full shrink-0" />
+              </div>
+              <div className="mb-4 space-y-2">
+                <div className="w-full h-3 bg-olive-800/20 rounded-full" />
+                <div className="w-11/12 h-3 bg-olive-800/20 rounded-full" />
+                <div className="w-4/5 h-3 bg-olive-800/20 rounded-full" />
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-2 bg-olive-900/50 rounded-full" />
+                <div className="w-8 h-3.5 bg-olive-800/40 rounded-full shrink-0" />
+              </div>
+            </div>
+          ))
+        ) : results.length > 0 ? (
           results.map((res, i) => (
             <SearchResultCard key={`${res.source}-${res.chunk_index}`} result={res} index={i} />
           ))
-        ) : query && !loading && !previews.length ? (
+        ) : query && !previews.length ? (
           <div className="text-center py-16 text-olive-500">
             No results found for "{query}". Try a different search term or mode.
           </div>

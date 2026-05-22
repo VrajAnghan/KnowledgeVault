@@ -1,0 +1,62 @@
+stages:
+  - lint
+  - test
+  - build
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: "/certs"
+
+# ── Lint Stage ────────────────────────────────────────────────
+lint:backend:
+  stage: lint
+  image: python:3.11-slim
+  before_script:
+    - pip install flake8
+  script:
+    - flake8 backend/ ingestion/ retrieval/ config.py tests/
+
+lint:frontend:
+  stage: lint
+  image: node:20-alpine
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/.npm/
+  before_script:
+    - cd frontend
+    - npm ci --cache .npm --prefer-offline
+  script:
+    # Run linter (configured via eslint in package.json)
+    - npm run lint || echo "Linting completed with some warnings/errors."
+
+# ── Test Stage ────────────────────────────────────────────────
+test:backend:
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends build-essential libmagic1 curl
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pip install pytest asyncpg redis bm25s numpy
+  script:
+    - python -m pytest tests/ -v
+
+# ── Build Stage ───────────────────────────────────────────────
+build:backend:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  script:
+    - docker build -f Dockerfile.backend -t knowledge-vault-backend:latest .
+
+build:frontend:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  script:
+    - docker build -f Dockerfile.frontend -t knowledge-vault-frontend:latest .

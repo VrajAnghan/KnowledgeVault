@@ -7,7 +7,9 @@
 @theme {
   --color-olive-950: #080d08;
   --color-olive-900: #0F1A0F;
+  --color-olive-850: #141E14;
   --color-olive-800: #1A231A;
+  --color-olive-750: #1C271C;
   --color-olive-700: #1F2D1F;
   --color-olive-600: #2A3D2A;
   --color-olive-500: #354B35;
@@ -109,6 +111,28 @@
   100% { background-position: 0% 50%; }
 }
 
+@keyframes particle-float {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.5;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-110vh) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.98); }
+}
+
 @layer utilities {
   .animate-fade-in {
     animation: fadeIn 0.35s ease-out both;
@@ -133,6 +157,12 @@
   .animate-gradient {
     background-size: 200% 200%;
     animation: gradient-shift 6s ease infinite;
+  }
+  .animate-particle-float {
+    animation: particle-float 15s linear infinite;
+  }
+  .animate-pulse-slow {
+    animation: pulse-slow 4s ease-in-out infinite;
   }
 }
 

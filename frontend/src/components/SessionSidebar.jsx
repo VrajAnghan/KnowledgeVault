@@ -47,9 +47,14 @@ export default function SessionSidebar({ currentSessionId, onSelectSession, onNe
         </div>
 
         {loading && sessions.length === 0 ? (
-          <div className="px-6 py-4 flex items-center gap-3">
-            <div className="w-3 h-3 rounded-full bg-olive-700 animate-pulse"></div>
-            <span className="text-xs text-olive-500">Loading vault...</span>
+          <div className="flex flex-col gap-2 px-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex flex-col gap-2 px-3 py-3 rounded-xl border border-olive-850 bg-olive-900/10 relative overflow-hidden">
+                <div className="absolute inset-0 animate-shimmer" />
+                <div className="w-3/4 h-3.5 bg-olive-800/40 rounded-full" />
+                <div className="w-1/2 h-2.5 bg-olive-900/40 rounded-full" />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="flex flex-col gap-0.5 px-2">

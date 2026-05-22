@@ -57,7 +57,7 @@ class TestQueryEngineMocked:
     All external dependencies are replaced with mocks.
     """
 
-    @patch("retrieval.query_engine.Ollama")
+    @patch("retrieval.query_engine.ChatOllama")
     @patch("retrieval.query_engine.VaultVectorStore")
     @patch("retrieval.query_engine.VaultEmbedder")
     def test_query_returns_expected_keys(
@@ -90,7 +90,7 @@ class TestQueryEngineMocked:
         assert "duration"      in result
         assert "context_found" in result
 
-    @patch("retrieval.query_engine.Ollama")
+    @patch("retrieval.query_engine.ChatOllama")
     @patch("retrieval.query_engine.VaultVectorStore")
     @patch("retrieval.query_engine.VaultEmbedder")
     def test_empty_question_handled(
@@ -109,7 +109,7 @@ class TestQueryEngineMocked:
         assert result["sources"] == []
         assert result["context_found"] is False
 
-    @patch("retrieval.query_engine.Ollama")
+    @patch("retrieval.query_engine.ChatOllama")
     @patch("retrieval.query_engine.VaultVectorStore")
     @patch("retrieval.query_engine.VaultEmbedder")
     def test_no_context_fallback(

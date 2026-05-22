@@ -15,13 +15,26 @@ from loguru import logger
 # ── Pool singleton ────────────────────────────────────────────
 
 _pool: Optional[asyncpg.Pool] = None
+_db_available: bool = True
 
 
-async def get_pool() -> asyncpg.Pool:
-    """Return the module-level connection pool, creating it on first call."""
-    global _pool
+async def get_pool() -> Optional[asyncpg.Pool]:
+    """Return the module-level connection pool, creating it on first call.
+    Returns None if the database is offline/unavailable.
+    """
+    global _pool, _db_available
+    if not _db_available:
+        return None
+
     if _pool is None:
-        _pool = await _create_pool()
+        try:
+            _pool = await _create_pool()
+        except Exception as exc:
+            logger.warning(
+                f"⚠️  PostgreSQL connection failed. Disabling DB persistence and switching to in-memory fallback. Error: {exc}"
+            )
+            _db_available = False
+            _pool = None
     return _pool
 
 
@@ -48,3 +61,4 @@ async def close_pool() -> None:
         await _pool.close()
         _pool = None
         logger.info("DB: pool closed")
+

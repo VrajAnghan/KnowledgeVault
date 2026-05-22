@@ -1,0 +1,50 @@
+# Use a slim, official Python 3.11 runtime as the parent image
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/app/cache/huggingface
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libmagic1 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set the working directory
+WORKDIR /app
+
+# Copy the requirements files
+COPY backend/requirements.txt /app/backend-requirements.txt
+
+# Install dependencies, including missing ones needed by backend features
+RUN pip install --upgrade pip && \
+    pip install -r /app/backend-requirements.txt && \
+    pip install asyncpg redis bm25s numpy
+
+# Copy config.py first (as it's in root and needed by multiple modules)
+COPY config.py /app/config.py
+
+# Copy the required directories for the backend service
+COPY backend/ /app/backend/
+COPY ingestion/ /app/ingestion/
+COPY retrieval/ /app/retrieval/
+
+# Create directories for logs and local data storage
+RUN mkdir -p /app/logs /app/core_ledger /app/chroma_store /app/models /app/cache/huggingface
+
+# Pre-download the Hugging Face sentence-transformer model during the build process
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+
+# Expose backend API port
+EXPOSE 8000
+
+# Health check to ensure service is responding
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:8000/api/health || exit 1
+
+# Command to run the application
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

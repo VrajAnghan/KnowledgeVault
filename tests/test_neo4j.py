@@ -10,6 +10,9 @@ if str(_PROJECT_ROOT) not in sys.path:
 from backend.services.graph_service import graph_service
 from loguru import logger
 
+import pytest
+
+@pytest.mark.integration
 def test_connectivity():
     logger.info("Testing Neo4j connectivity...")
     try:

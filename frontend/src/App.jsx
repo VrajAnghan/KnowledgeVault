@@ -12,6 +12,10 @@ import AnalyticsPanel from './components/AnalyticsPanel';
 import SearchPanel from './components/SearchPanel';
 import SessionSidebar from './components/SessionSidebar';
 
+import LoginPage from './components/LoginPage';
+import UserMenu from './components/UserMenu';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+
 const pages = {
   Home: ChatPanel,
   Search: SearchPanel,
@@ -23,12 +27,34 @@ const pages = {
   Analytics: AnalyticsPanel,
 };
 
-export default function App() {
+function AppContent() {
+  const { user, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState('Home');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [currentSessionId, setCurrentSessionId] = useState(null);
 
   const PageComponent = pages[currentPage] || ChatPanel;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-olive-950 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-olive-950 via-olive-900 to-olive-950 animate-gradient" />
+        <div className="relative z-10 flex flex-col items-center justify-center">
+          <div className="relative w-16 h-16 mb-4">
+            <div className="absolute inset-0 rounded-full border-4 border-olive-750/30" />
+            <div className="absolute inset-0 rounded-full border-4 border-t-olive-accent border-r-transparent border-b-transparent border-l-transparent animate-spin" />
+          </div>
+          <h3 className="text-sm font-semibold text-olive-300 animate-pulse tracking-wide">
+            Opening Knowledge Vault...
+          </h3>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage />;
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-olive-950">
@@ -74,13 +100,7 @@ export default function App() {
               <span className="text-xs text-olive-400 font-medium">{currentPage}</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-2 text-xs font-medium text-olive-300 glass rounded-full px-3.5 py-1.5">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-                </span>
-                Local RAG
-              </span>
+              <UserMenu />
             </div>
           </header>
 
@@ -94,5 +114,13 @@ export default function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
